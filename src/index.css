@@ -1356,6 +1356,238 @@ button {
   color: var(--muted);
 }
 
+/* the shorter results with photos: icon, text and facts beside the photo reel */
+.award-details {
+  align-self: center;
+}
+
+.award-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.award-summary p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+/* Feature award: facts beside the photos from the day */
+.feature-track {
+  margin-bottom: 20px;
+}
+
+/* the card holds still while scrolling turns its photos; the top offset and track height are set in code */
+.feature-track.is-pinned .feature-pin {
+  position: sticky;
+  top: calc(var(--nav-h) + 12px);
+}
+
+/* room for the longest caption, so the card does not jump as the photos change */
+.feature-track.is-pinned .gallery-caption {
+  align-content: flex-start;
+  min-height: 5.2em;
+}
+
+@media (max-width: 480px) {
+  .feature-track.is-pinned .gallery-caption {
+    min-height: 7em;
+  }
+}
+
+/* short screens: keep the whole photo, its caption and thumbnails visible while pinned */
+.feature-track.is-pinned .gallery-stage {
+  max-height: calc(100svh - var(--nav-h) - 240px);
+}
+
+/* a vertical line beside the photos, and the photos rolling up one after another */
+.gallery[data-reel] .gallery-frame {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.gallery[data-reel] .gallery-caption,
+.gallery[data-reel] .gallery-thumbs {
+  margin-left: 26px;
+}
+
+.gallery-reel {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.7s var(--ease);
+}
+
+.gallery-rail {
+  position: relative;
+  margin-block: 6px;
+}
+
+.gallery-rail::before,
+.gallery-rail b {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 5px;
+  width: 2px;
+}
+
+.gallery-rail::before {
+  background: var(--border-strong);
+}
+
+.gallery-rail b {
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px var(--gold);
+  transform: scaleY(clamp(0, calc(var(--p, 0) / var(--last)), 1));
+  transform-origin: top;
+}
+
+.gallery-rail i {
+  position: absolute;
+  left: 1px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-soft);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.gallery-rail i.is-on {
+  border-color: var(--gold-bright);
+  background: var(--gold-bright);
+  box-shadow: 0 0 10px var(--gold);
+}
+
+.feature-award {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(22px, 3vw, 40px);
+  padding: clamp(22px, 3vw, 36px);
+  border-color: var(--border-strong);
+}
+
+.feature-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+
+.feature-meta time,
+.feature-sub,
+.feature-facts dt {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.feature-meta time {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.feature-award h3 {
+  margin: 18px 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  line-height: 1.1;
+}
+
+.feature-sub {
+  margin: 0;
+  color: var(--gold-soft);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.feature-facts {
+  margin: 22px 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.feature-facts > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.feature-facts dt {
+  padding-top: 3px;
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+
+.feature-facts dd {
+  margin: 0;
+}
+
+.feature-facts a,
+.feature-facts button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-bright);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feature-facts a:hover,
+.feature-facts button:hover {
+  text-decoration: underline;
+}
+
+.feature-text {
+  margin: 20px 0 0;
+  color: var(--muted);
+}
+
+.feature-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.feature-photos {
+  min-width: 0;
+}
+
+.feature-photos .gallery-stage {
+  aspect-ratio: 4 / 3;
+}
+
+.feature-photos .gallery-thumbs button {
+  flex: none;
+  width: 82px;
+}
+
+/* photos of people are cropped around the middle, not from the top-left like screenshots */
+.gallery[data-noun='photo'] .gallery-thumbs img {
+  object-position: center;
+}
+
+.cover-media[data-photos] .cover-slide,
+.cover-media[data-photos] .cover-slide.is-alt {
+  object-position: center;
+  transform-origin: center;
+}
+
+@media (max-width: 899px) {
+  .feature-award {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 7. Projects ----------------------------------------------------------- */
 .filter-bar {
   display: flex;

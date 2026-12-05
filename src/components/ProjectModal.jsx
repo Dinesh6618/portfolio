@@ -40,29 +40,37 @@ export default function ProjectModal({ project, onClose }) {
           </button>
         </header>
 
-        <ShotGallery shots={screenshots} name={name} />
+        <ShotGallery shots={screenshots} name={name} noun={project.shotNoun} />
 
         <div className="modal-body">
           <p>{description}</p>
 
-          <h4>Technologies</h4>
-          <ul className="tech-list">
-            {tech.map((t) => (
-              <li key={t} className="tech-badge">
-                {t}
-              </li>
-            ))}
-          </ul>
+          {tech.length > 0 && (
+            <>
+              <h4>Technologies</h4>
+              <ul className="tech-list">
+                {tech.map((t) => (
+                  <li key={t} className="tech-badge">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
-          <h4>Key features</h4>
-          <ul className="feature-list feature-list-lg">
-            {features.map((f) => (
-              <li key={f}>
-                <Check size={16} aria-hidden="true" />
-                {f}
-              </li>
-            ))}
-          </ul>
+          {features.length > 0 && (
+            <>
+              <h4>Key features</h4>
+              <ul className="feature-list feature-list-lg">
+                {features.map((f) => (
+                  <li key={f}>
+                    <Check size={16} aria-hidden="true" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <div className="modal-foot">
             <ul className="tech-list" aria-label="Categories">

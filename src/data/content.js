@@ -1,5 +1,6 @@
 import {
   Ambulance,
+  Baby,
   BarChart3,
   Binary,
   BookOpen,
@@ -44,6 +45,16 @@ export const focusAreas = [
 
 // Photos shown in the About section (files in /public/about/). Alt text describes what is in the picture.
 export const aboutPhotos = [
+  {
+    src: '/achievements/healthathon-cheque.webp',
+    alt: 'Four members of Team DADA holding a ₹1,00,000 Special Recognition cheque at the Health-a-thon 2026 entrance',
+    width: 1400,
+    height: 1050,
+    position: '46% 50%',
+    caption: 'Health-a-thon 2026',
+    title: 'MaternaSync',
+    description: 'Built MaternaSync with Team DADA for the Maternal and Child Health track of Health-a-thon 2026, by Koita Foundation and the Koita Centre for Digital Health, IIT Bombay. Selected among the Top 30 finalist teams from 4,500+ registrations and 467 ideas, and won the ‘Rising Healthcare Innovators’ award, a ₹1,00,000 Special Recognition prize.',
+  },
   {
     src: '/about/workshop-talk.webp',
     alt: 'Speaking into a microphone in front of a classroom of students working on laptops',
@@ -160,6 +171,27 @@ export const projectFilters = ['All', 'AI / DS', 'Full-Stack', 'Real-time', 'Web
 const shot = (file, caption) => ({ src: `/projects/${file}`, caption })
 
 export const projects = [
+  {
+    id: 'maternasync',
+    name: 'MaternaSync',
+    tagline: 'AI-Powered Maternal Healthcare Coordination Platform',
+    icon: Baby,
+    accent: '#f5d97a',
+    categories: ['Full-Stack', 'AI / DS'],
+    tech: ['React', 'TypeScript', 'FastAPI', 'SQLite', 'LangGraph', 'Whisper', 'PyMuPDF'],
+    description:
+      'Developed a multi-role maternal healthcare platform connecting patients, caregivers and doctors through health check-ins, care coordination, clinical reference management and AI-assisted workflows. Implemented rule-based check-in validation, searchable medical references with PDF page-level retrieval, and speech-to-text support to improve healthcare information accessibility and continuity of care. Won the ‘Rising Healthcare Innovators’ award at Health-a-thon 2026.',
+    // no bullet list: the description already covers the features, and a longer page makes the whole book taller
+    features: [],
+    links: { repo: '', live: '' },
+    // these are event photos rather than screenshots of the app
+    shotNoun: 'photo',
+    screenshots: [
+      { src: '/achievements/healthathon-cheque.webp', caption: 'Team DADA with the ₹1,00,000 Special Recognition cheque at the Grand Finale' },
+      { src: '/achievements/healthathon-college-team.webp', caption: 'Back at college with the prize cheque' },
+      { src: '/achievements/healthathon-college-office.webp', caption: 'Team DADA with the cheque in a college office' },
+    ],
+  },
   {
     id: 'click',
     name: 'CLICK',
@@ -294,16 +326,53 @@ export const projects = [
   },
 ]
 
+// An entry with `photos` gets a full-width card whose photos change one by one as the page scrolls; without
+// photos it is a small card. A `featured` entry also lists the date, brief, project and team.
+// Photos live in /public/achievements/. In `text`, wrap words in **two asterisks** to make them bold.
+// `built.project` (a project id) opens that project's details; a real URL in `built.href` takes priority.
 export const achievements = [
+  {
+    event: 'Health-a-thon 2026',
+    featured: true,
+    badge: 'Winner',
+    date: { iso: '2026-11-28', label: '28 Nov 2026' },
+    subtitle: 'Grand Finale · Koita Foundation × Koita Centre for Digital Health, IIT Bombay',
+    brief: 'Maternal and Child Health Track.',
+    built: { name: 'MaternaSync', href: '', project: 'maternasync' },
+    team: { name: 'DADA', members: 'Dr. Lathika S, Darshan CS, Akshaya P & Andryan Durai' },
+    text: 'Selected among the **Top 30 finalist teams** from **4,500+ registrations and 467 ideas**, we presented MaternaSync at the Grand Finale and won the **‘Rising Healthcare Innovators’ award** — a **₹1,00,000 Special Recognition prize.**',
+    // the caption is also each photo's description for screen readers
+    photos: [
+      { src: '/achievements/healthathon-cheque.webp', caption: 'Team DADA with the ₹1,00,000 Special Recognition cheque at the Grand Finale' },
+      { src: '/achievements/healthathon-college-team.webp', caption: 'Back at college with the prize cheque' },
+      { src: '/achievements/healthathon-college-office.webp', caption: 'Team DADA with the cheque in a college office' },
+      { src: '/achievements/healthathon-finalists.webp', caption: 'Event banner: Team DADA among the Top 10 finalists in Maternal & Child Health' },
+      { src: '/achievements/healthathon-badge.webp', caption: 'Grand Finale badge: Dinesh G, Team DADA, IIT Bombay, 28 November 2026' },
+    ],
+  },
   {
     event: 'VMEDITHON V3.0',
     badge: 'Finalist',
     text: 'Selected as a finalist at VMEDITHON V3.0.',
+    brief: 'GramSentinel – Multi-Agent Rural Health Warning System.',
+    built: { name: 'GramSentinel', href: '', project: 'gramsentinel' },
+    team: { members: 'Dinesh, Andryan Durai, Aakash, Ashwanth, Angelin Blessy' },
+    photos: [
+      { src: '/about/gramsentinel-hackathon.png', width: 421, height: 692, caption: 'Building at the venue' },
+      { src: '/about/gramsentinel.jpeg', width: 1560, height: 878, caption: 'The team at work, with the system architecture on the tablet' },
+    ],
   },
   {
     event: "CIH'26",
     badge: 'Finalist',
     text: "Selected as a finalist at CIH'26.",
+    brief: 'SEVPS – Smart Emergency Vehicle Priority System.',
+    built: { name: 'SEVPS', href: '', project: 'sevps' },
+    team: { members: 'Dinesh G, Andryan Durai, Aakash, Akshaya P, Darshan CS' },
+    photos: [
+      { src: '/achievements/cih26-build.webp', width: 1400, height: 1090, caption: 'Working through the build around the laptops' },
+      { src: '/achievements/cih26-team.webp', width: 1400, height: 788, caption: 'The team together' },
+    ],
   },
 ]
 

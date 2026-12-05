@@ -79,7 +79,7 @@ function Cover({ project, still = false, frame = 0, onSlide }) {
         <i />
         <span>{project.name.toLowerCase().replace(/\s+/g, '-')}</span>
       </div>
-      <div className="cover-media">
+      <div className="cover-media" data-photos={project.shotNoun === 'photo' || undefined}>
         {count > 0 ? (
           drawn.map((shot, i) => (
             <img
@@ -130,22 +130,26 @@ function TextPage({ project, onOpen, titleId }) {
       <p className="tagline">{tagline}</p>
       <p className="project-desc">{description}</p>
 
-      <ul className="tech-list" aria-label="Technologies">
-        {tech.map((t) => (
-          <li key={t} className="tech-badge">
-            {t}
-          </li>
-        ))}
-      </ul>
+      {tech.length > 0 && (
+        <ul className="tech-list" aria-label="Technologies">
+          {tech.map((t) => (
+            <li key={t} className="tech-badge">
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
 
-      <ul className="feature-list" aria-label="Key features">
-        {features.slice(0, 4).map((f) => (
-          <li key={f}>
-            <Check size={15} aria-hidden="true" />
-            {f}
-          </li>
-        ))}
-      </ul>
+      {features.length > 0 && (
+        <ul className="feature-list" aria-label="Key features">
+          {features.slice(0, 4).map((f) => (
+            <li key={f}>
+              <Check size={15} aria-hidden="true" />
+              {f}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="project-actions">
         <button type="button" className="btn btn-primary btn-sm" onClick={() => onOpen?.(project.id)}>

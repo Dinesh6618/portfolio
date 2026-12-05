@@ -3,8 +3,12 @@ import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react'
 
 // Screenshot viewer for the project detail dialog. Files that fail to load are skipped;
 // if none load (or none are configured) a clearly labelled placeholder is shown.
-export default function ShotGallery({ shots, name }) {
-  const [index, setIndex] = useState(0)
+// A parent can drive which picture shows (`index` + `onSelect`). With `reel`, the pictures roll upwards one after
+// another beside a vertical progress line.
+export default function ShotGallery({ shots, name, noun = 'screenshot', index: controlled, onSelect, reel = false }) {
+  const [own, setOwn] = useState(0)
+  const index = controlled ?? own
+  const setIndex = onSelect ?? setOwn
   const [failed, setFailed] = useState({})
 
   const markFailed = (src) => setFailed((prev) => (prev[src] ? prev : { ...prev, [src]: true }))
@@ -12,7 +16,7 @@ export default function ShotGallery({ shots, name }) {
 
   if (available.length === 0) {
     return (
-      <div className="shot-placeholder" role="img" aria-label={`${name} screenshots are coming soon`}>
+      <div className="shot-placeholder" role="img" aria-label={`${name} ${noun}s are coming soon`}>
         <ImageOff size={28} aria-hidden="true" />
         <p>Screenshots coming soon</p>
       </div>
@@ -34,22 +38,53 @@ export default function ShotGallery({ shots, name }) {
     }
   }
 
+  const rolling = reel && available.length > 1
+  const picture = (shot, shown) => (
+    <a
+      key={shot.src}
+      href={shot.src}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="gallery-link"
+      aria-label={`Open ${noun} full size in a new tab`}
+      aria-hidden={shown ? undefined : 'true'}
+      tabIndex={shown ? undefined : -1}
+    >
+      <img src={shot.src} alt={shot.caption} decoding="async" onError={() => markFailed(shot.src)} />
+    </a>
+  )
+
   return (
-    <div className="gallery" role="group" aria-roledescription="carousel" aria-label={`${name} screenshots`} onKeyDown={onKeyDown}>
-      <div className="gallery-stage">
-        <a href={current.src} target="_blank" rel="noopener noreferrer" className="gallery-link" aria-label="Open screenshot full size in a new tab">
-          <img key={current.src} src={current.src} alt={current.caption} decoding="async" onError={() => markFailed(current.src)} />
-        </a>
-        {available.length > 1 && (
-          <>
-            <button type="button" className="gallery-nav gallery-prev" aria-label="Previous screenshot" onClick={() => go(-1)}>
-              <ChevronLeft size={20} aria-hidden="true" />
-            </button>
-            <button type="button" className="gallery-nav gallery-next" aria-label="Next screenshot" onClick={() => go(1)}>
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
-          </>
+    <div className="gallery" data-noun={noun} data-reel={rolling || undefined} role="group" aria-roledescription="carousel" aria-label={`${name} ${noun}s`} onKeyDown={onKeyDown}>
+      <div className="gallery-frame">
+        {rolling && (
+          // the line fills downwards with the scroll (--p comes from the parent); one dot per picture
+          <span className="gallery-rail" aria-hidden="true" style={{ '--last': available.length - 1 }}>
+            <b />
+            {available.map((shot, i) => (
+              <i key={shot.src} className={i <= position ? 'is-on' : undefined} style={{ top: `${(i / (available.length - 1)) * 100}%` }} />
+            ))}
+          </span>
         )}
+        <div className="gallery-stage">
+          {rolling ? (
+            <div className="gallery-reel" style={{ transform: `translateY(${-100 * position}%)` }}>
+              {available.map((shot, i) => picture(shot, i === position))}
+            </div>
+          ) : (
+            picture(current, true)
+          )}
+          {available.length > 1 && (
+            <>
+              <button type="button" className="gallery-nav gallery-prev" aria-label={`Previous ${noun}`} onClick={() => go(-1)}>
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              <button type="button" className="gallery-nav gallery-next" aria-label={`Next ${noun}`} onClick={() => go(1)}>
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <p className="gallery-caption" aria-live="polite">
@@ -66,7 +101,7 @@ export default function ShotGallery({ shots, name }) {
               <button
                 type="button"
                 className={i === position ? 'is-current' : undefined}
-                aria-label={`Show screenshot ${i + 1}: ${shot.caption}`}
+                aria-label={`Show ${noun} ${i + 1}: ${shot.caption}`}
                 aria-current={i === position ? 'true' : undefined}
                 onClick={() => setIndex(i)}
               >
