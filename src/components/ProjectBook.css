@@ -18,8 +18,6 @@
   letter-spacing: 0.14em;
 }
 .book-heading > :last-child { margin-left: auto; }
-.book-spread { position: relative; perspective: 1800px; }
-.book-page { transform-origin: left center; animation: book-arrive 0.4s ease both; }
 .project-book .project-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -45,15 +43,10 @@
   border-left: 1px solid #a38a4140;
   min-width: 0;
 }
-.book-spread[data-turn='forward'] .book-page { animation: book-forward 420ms ease-in both; pointer-events: none; }
-.book-spread[data-turn='backward'] .book-page { animation: book-backward 420ms ease-in both; pointer-events: none; }
 .book-navigation { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 26px; }
 .book-page-count { text-align: center; color: var(--gold); font: 0.75rem var(--font-mono); }
 .book-page-count > span { display: block; margin-top: 6px; color: var(--muted); font-size: 0.68rem; }
 .book-navigation button:disabled { opacity: 0.35; cursor: default; }
-@keyframes book-forward { to { transform: rotateY(-85deg); opacity: 0.2; filter: brightness(0.55); } }
-@keyframes book-backward { to { transform: rotateY(75deg); opacity: 0.2; filter: brightness(0.55); } }
-@keyframes book-arrive { from { transform: rotateY(12deg); opacity: 0.35; } to { transform: rotateY(0); opacity: 1; } }
 @media (max-width: 760px) {
   .project-book .project-card { grid-template-columns: 1fr; min-height: 0; }
   .project-book .project-body { border-left: 0; border-top: 1px solid var(--border); }
@@ -63,11 +56,7 @@
   .book-page-count { order: -1; width: 100%; margin-bottom: 6px; }
   .book-navigation .btn { font-size: 0.7rem; padding-inline: 12px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .project-book .book-page { animation: none; }
-}
 
-.book-scroll-track { position: relative; height: calc(780px + var(--book-steps) * 85vh); }
 .book-scroll-hint { color: var(--gold); text-align: center; margin: 0 0 24px; font: italic 1rem Georgia, serif; }
 .project-book { background: repeating-linear-gradient(7deg, #302019 0px, #302019 2px, #35231b 3px, #2a1b15 5px); border: 2px solid #695039; box-shadow: 0 28px 55px #0009, 0 8px 0 #24160f; padding: 14px 18px 20px; }
 .book-spread { background: #e7d9b9; border-radius: 5px 12px 16px 5px; box-shadow: 0 2px 0 #b6a582, 0 4px 0 #eee3cb, 0 6px 0 #b6a582, 0 8px 0 #eee3cb, 0 10px 0 #897552; }
@@ -81,9 +70,86 @@
 .project-book .tech-badge { color: #70511d; background: #c5aa6820; border-color: #a48a5545; }
 .project-book .feature-list svg { color: #8a621e; }
 .project-book .project-actions .btn-secondary, .project-book .project-actions .btn-ghost { color: #624d2b; border-color: #a48a5566; }
-.project-book .book-page { animation: paper-open 650ms ease both; }
-@keyframes paper-open { from { transform: rotateY(-22deg); filter: brightness(0.75); } to { transform: rotateY(0); filter: brightness(1); } }
 
 
 @media (max-width: 760px) { .book-spread::after { display: none; } .project-book .project-card { min-height: 0; } .project-book .project-cover { padding: 10px; } .project-book .cover-media { aspect-ratio: 2.6 / 1; } .project-book .project-cover::after { display: none; } .project-book .project-body { padding: 16px; } .project-book .feature-list { display: none; } .project-book .project-desc { font-size: 0.8rem; } .project-book .project-body h3 { font-size: 1.7rem; } .project-book .project-actions { padding-top: 12px; } .book-heading { margin-bottom: 10px; } .book-navigation { margin-top: 18px; } }
-@media (prefers-reduced-motion: reduce) { .project-book .book-page { animation: none; } }
+
+.book-scroll-track { position: relative; height: calc(var(--book-height, 780px) + (var(--book-steps) + 0.6) * 85vh); }
+
+/* ---- the open book: pages stay flat here, one sheet turns above them ---- */
+.book-spread { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); perspective: 2400px; }
+.book-sizer,
+.book-live { grid-area: 1 / 1; min-width: 0; }
+.book-sizer { display: grid; grid-template-columns: minmax(0, 1fr); visibility: hidden; pointer-events: none; }
+.book-sizer > * { grid-area: 1 / 1; }
+
+.book-leaf {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+  animation: var(--flip-ms) cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+}
+[data-turn='forward'] .book-leaf { left: 50%; transform-origin: left center; animation-name: leaf-forward; }
+[data-turn='backward'] .book-leaf { left: 0; transform-origin: right center; animation-name: leaf-backward; }
+@keyframes leaf-forward { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes leaf-backward { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+
+.book-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f2e8d0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.book-face--back { transform: rotateY(180deg); }
+.book-face[data-side='left'] { --toward-edge: 270deg; border-radius: 3px 0 0 3px; }
+.book-face[data-side='right'] { --toward-edge: 90deg; border-radius: 0 12px 12px 0; }
+.book-face[data-side='full'],
+.book-face[data-side='blank'] { --toward-edge: 90deg; border-radius: 3px 12px 12px 3px; }
+.project-book .book-face .project-card { grid-template-columns: minmax(0, 1fr); height: 100%; min-height: 0; border-radius: 0; }
+
+/* light and shade across the sheet, strongest when it stands upright */
+.book-face::before {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--toward-edge), #3a260c1f, #ffffff33 22%, #3a260c29 55%, #3a260c73);
+  animation: var(--flip-ms) linear both;
+}
+.book-face--front::before { animation-name: shade-front; }
+.book-face--back::before { animation-name: shade-back; }
+@keyframes shade-front { from { opacity: 0; } 50%, to { opacity: 1; } }
+@keyframes shade-back { from, 50% { opacity: 1; } to { opacity: 0; } }
+
+/* the sheet keeps the same gutter shading as the flat pages, so nothing jumps when it lands */
+.book-face[data-side='left']::after,
+.book-face[data-side='right']::after { content: ''; position: absolute; z-index: 3; top: 0; bottom: 0; width: 22px; pointer-events: none; }
+.book-face[data-side='left']::after { right: 0; background: linear-gradient(90deg, transparent, #66513822 50%, #39271966); }
+.book-face[data-side='right']::after { left: 0; background: linear-gradient(90deg, #fff9 4%, #66513822 40%, transparent); }
+
+/* shadow the sheet throws on the pages below: leaving one side, arriving on the other */
+.book-cast { position: absolute; z-index: 4; top: 0; bottom: 0; width: 50%; pointer-events: none; animation: var(--flip-ms) linear both; }
+.book-cast--lift { animation-name: cast-lift; }
+.book-cast--land { animation-name: cast-land; }
+[data-turn='forward'] .book-cast--lift,
+[data-turn='backward'] .book-cast--land { left: 50%; background: linear-gradient(90deg, #2b190673, transparent 80%); }
+[data-turn='forward'] .book-cast--land,
+[data-turn='backward'] .book-cast--lift { left: 0; background: linear-gradient(270deg, #2b190673, transparent 80%); }
+@keyframes cast-lift { from { opacity: 1; } 75%, to { opacity: 0; } }
+@keyframes cast-land { from, 30% { opacity: 0; } to { opacity: 1; } }
+
+/* one-page layout: the sheet is hinged on the left edge, and turning back plays the same turn in reverse */
+.book-spread[data-narrow] .book-leaf { left: 0; width: 100%; transform-origin: left center; animation-name: leaf-forward; }
+.book-spread[data-narrow] .book-cast--lift { left: 0; width: 100%; background: linear-gradient(90deg, #2b190673, transparent 80%); }
+.book-spread[data-narrow] .book-cast--land { display: none; }
+.book-spread[data-narrow] .book-face--back { animation: narrow-fade var(--flip-ms) linear both; }
+@keyframes narrow-fade { from, 55% { opacity: 1; } to { opacity: 0; } }
+.book-spread[data-narrow][data-turn='backward'] :is(.book-leaf, .book-cast, .book-face--back, .book-face::before) { animation-direction: reverse; }
