@@ -339,3 +339,151 @@
 .paper .w-xs {
   color: var(--rs-accent-text);
 }
+
+/* conference photos beside the summary of the work */
+.paper-photos {
+  min-width: 0;
+}
+
+/* the block holds still while scrolling turns its photos; the top offset and track height are set in code */
+.paper-photos.is-pinned .paper-photos-pin {
+  position: sticky;
+  top: calc(var(--nav-h) + 12px);
+}
+
+.paper-photos-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(22px, 3vw, 40px);
+}
+
+.paper-photos .gallery {
+  min-width: 0;
+}
+
+.paper-story {
+  min-width: 0;
+}
+
+.paper-story .paper-desc {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.paper-tech {
+  margin-top: 16px;
+}
+
+/* mostly portrait photos, so the stage is a little taller than it is wide; short screens keep it all visible */
+.paper-photos .gallery-stage {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100svh - var(--nav-h) - 200px);
+}
+
+/* room for a two-line caption, so nothing jumps as the photos change */
+.paper-photos.is-pinned .gallery-caption {
+  align-content: flex-start;
+  min-height: 3.6em;
+}
+
+/* all the thumbnails share one row */
+.paper-photos .gallery-thumbs li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.paper-photos .gallery-thumbs button {
+  width: 100%;
+}
+
+/* a vertical line beside the photos, and the photos rolling up one after another */
+.gallery[data-reel] .gallery-frame {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.gallery[data-reel] .gallery-caption,
+.gallery[data-reel] .gallery-thumbs {
+  margin-left: 26px;
+}
+
+.gallery-reel {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.7s var(--ease);
+}
+
+.gallery-rail {
+  position: relative;
+  margin-block: 6px;
+}
+
+.gallery-rail::before,
+.gallery-rail b {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 5px;
+  width: 2px;
+}
+
+.gallery-rail::before {
+  background: var(--border-strong);
+}
+
+.gallery-rail b {
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px var(--gold);
+  transform: scaleY(clamp(0, calc(var(--p, 0) / var(--last)), 1));
+  transform-origin: top;
+}
+
+.gallery-rail i {
+  position: absolute;
+  left: 1px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-soft);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.gallery-rail i.is-on {
+  border-color: var(--gold-bright);
+  background: var(--gold-bright);
+  box-shadow: 0 0 10px var(--gold);
+}
+
+/* one column: the summary comes first, so the photos are what stays on screen */
+@media (max-width: 1099px) {
+  .paper-photos-grid {
+    grid-template-columns: minmax(0, 520px);
+  }
+
+  .paper-story {
+    order: -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .paper-photos.is-pinned .gallery-caption {
+    min-height: 5.2em;
+  }
+}
+
+/* very short screens (a phone on its side): drop the thumbnails so the photo stays a usable size */
+@media (max-height: 520px) {
+  .paper-photos.is-pinned .gallery-thumbs {
+    display: none;
+  }
+
+  .paper-photos.is-pinned .gallery-stage {
+    max-height: calc(100svh - var(--nav-h) - 84px);
+  }
+}

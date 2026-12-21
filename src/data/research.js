@@ -3,6 +3,23 @@
 // Only supplied details are included: no dates, results or venues beyond these.
 // ---------------------------------------------------------------------------
 
+// Photos from the conference, in the order they are shown (files in /public/research/).
+// `position` frames the face or subject where a picture is cropped (project book cover and thumbnails).
+export const aifbPhotos = [
+  { src: '/research/aifb-podium.webp', caption: 'At the podium at AIFB 2026', position: '50% 23%' },
+  { src: '/research/aifb-banner.webp', caption: 'Beside the AIFB 2026 conference banner', position: '50% 50%' },
+  { src: '/research/aifb-certificate.webp', caption: 'Receiving the presentation certificate', position: '50% 40%' },
+  { src: '/research/aifb-team.webp', caption: 'The team with the certificate', position: '50% 50%' },
+  { src: '/research/aifb-campus.webp', caption: 'IIT Dharwad, the conference venue', position: '50% 43%' },
+]
+
+// Plain-language summary of the platform, shown on the paper card and on its project page.
+export const ghostEvidence = {
+  description:
+    'Co-developed a digital forensics platform that reconstructs events when primary evidence is missing, such as deleted chats or cleared browser history. Implemented hybrid inference combining forensic rules, temporal reasoning, machine learning and Bayesian scoring to estimate whether an event happened and when. Added missing-evidence analysis, plain-language explanations, SHA-256 provenance and a hash-chained audit trail to support examiner review. Evaluated on controlled simulated cases.',
+  tech: ['Python', 'Django', 'scikit-learn', 'NumPy', 'SciPy', 'SQLite', 'JavaScript'],
+}
+
 export const papers = [
   {
     id: 'ghost-evidence',
@@ -12,7 +29,8 @@ export const papers = [
       { text: '2ND INTERNATIONAL CONFERENCE ON AI FOR FORENSICS AND BIOMETRICS' },
       { text: 'IIT DHARWAD' },
     ],
-    status: { label: 'UNDER REVIEW', sub: 'AIFB 2026', tone: 'review' },
+    status: { label: 'PRESENTED', sub: 'AIFB 2026', tone: 'presented' },
+    photos: aifbPhotos,
     // Shown verbatim as a separate reference label. Its meaning has not been supplied, so none is implied.
     reference: 'DECISION BCT 2024',
     title:
@@ -24,6 +42,8 @@ export const papers = [
       { name: 'Dinesh G', highlight: true },
     ],
     affiliation: 'Rajalakshmi Engineering College',
+    description: ghostEvidence.description,
+    tech: ghostEvidence.tech,
     abstract:
       'When the primary artifact has been deleted or overwritten, Ghost Evidence reconstructs the probable digital event and its time interval from the secondary traces that survive. It combines a forensic rule layer, temporal reasoning, interpretable machine-learning correlation, and Bayesian-style evidence aggregation.',
     // The framework figure (a file in /public). Set `src: null` to show the caption on its own.

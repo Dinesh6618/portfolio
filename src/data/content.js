@@ -10,6 +10,7 @@ import {
   Code2,
   Database,
   FileCode2,
+  Fingerprint,
   GitBranch,
   Globe,
   HeartPulse,
@@ -27,6 +28,7 @@ import {
   Workflow,
 } from 'lucide-react'
 import { GithubIcon } from '../components/Icons.jsx'
+import { aifbPhotos, ghostEvidence } from './research.js'
 
 // ---------------------------------------------------------------------------
 // All portfolio copy lives here, so the components stay presentational.
@@ -160,6 +162,20 @@ export const projectFilters = ['All', 'AI / DS', 'Full-Stack', 'Real-time', 'Web
 const shot = (file, caption) => ({ src: `/projects/${file}`, caption })
 
 export const projects = [
+  {
+    id: 'ghost-evidence',
+    name: 'Ghost Evidence',
+    tagline: 'Explainable AI Framework for Digital Forensic Event Reconstruction',
+    icon: Fingerprint,
+    accent: '#f5d97a',
+    categories: ['Full-Stack', 'AI / DS'],
+    tech: ghostEvidence.tech,
+    description: ghostEvidence.description,
+    features: [],
+    links: { repo: '', live: '' },
+    shotNoun: 'photo',
+    screenshots: aifbPhotos,
+  },
   {
     id: 'click',
     name: 'CLICK',

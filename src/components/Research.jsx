@@ -2,6 +2,8 @@ import { Fragment } from 'react'
 import Section from './Section.jsx'
 import Reveal from './Reveal.jsx'
 import Words from './Words.jsx'
+import ShotGallery from './ShotGallery.jsx'
+import useScrollPhotos from './useScrollPhotos.js'
 import { papers } from '../data/research.js'
 import './ResearchFormat.css'
 
@@ -24,12 +26,50 @@ function Stamp({ status, reference }) {
   )
 }
 
+// The conference photos roll by one at a time beside a vertical line as the page scrolls, with the summary of the
+// work to their right.
+function Conference({ id, name, photos, children }) {
+  const { trackRef, pinRef, index, select, pinned } = useScrollPhotos(photos.length)
+  return (
+    <section ref={trackRef} className={`paper-photos${pinned ? ' is-pinned' : ''}`} aria-labelledby={`${id}-photos`}>
+      <div ref={pinRef} className="paper-photos-pin">
+        <h4 id={`${id}-photos`} className="paper-label">
+          At the conference
+        </h4>
+        <div className="paper-photos-grid">
+          <ShotGallery shots={photos} name={name} noun="photo" index={index} onSelect={select} reel={pinned} />
+          {children && <div className="paper-story">{children}</div>}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function Paper({ paper }) {
-  const { id, number, meta, status, reference, title, authors, affiliation, abstract, figure, caption, contributions, description } = paper
+  const { id, number, meta, status, reference, title, authors, affiliation, abstract, figure, caption, contributions, description, tech, photos } = paper
   const titleId = `${id}-title`
+  // the plain-language summary: beside the photos when there are some, otherwise under the authors
+  const story = (description || tech) && (
+    <>
+      {description && (
+        <p className="paper-desc">
+          <Words step={16}>{description}</Words>
+        </p>
+      )}
+      {tech && (
+        <ul className="tech-list paper-tech" aria-label="Technologies">
+          {tech.map((t) => (
+            <li key={t} className="tech-badge">
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
 
   return (
-    <Reveal as="article" className="paper" aria-labelledby={titleId}>
+    <Reveal as="article" threshold={0} className="paper" aria-labelledby={titleId}>
       {/* left rail: paper number, status and where it was submitted */}
       <aside className="paper-rail">
         <p className="paper-no">{number}</p>
@@ -74,11 +114,7 @@ function Paper({ paper }) {
           </p>
         )}
 
-        {description && (
-          <p className="paper-desc">
-            <Words step={16}>{description}</Words>
-          </p>
-        )}
+        {!photos && story}
 
         {abstract && (
           <div className="paper-body">
@@ -125,6 +161,12 @@ function Paper({ paper }) {
                 </ol>
               </section>
             )}
+
+            {photos && (
+              <Conference id={id} name={status.sub} photos={photos}>
+                {story}
+              </Conference>
+            )}
           </div>
         )}
       </div>
@@ -143,7 +185,7 @@ export default function Research() {
           Research <em>papers</em>
         </>
       }
-      subtitle="One manuscript, currently under review."
+      subtitle="One paper, presented at AIFB 2026."
     >
       <div className="papers">
         {papers.map((paper) => (

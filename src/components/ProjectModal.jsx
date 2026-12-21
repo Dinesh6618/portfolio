@@ -40,7 +40,7 @@ export default function ProjectModal({ project, onClose }) {
           </button>
         </header>
 
-        <ShotGallery shots={screenshots} name={name} />
+        <ShotGallery shots={screenshots} name={name} noun={project.shotNoun} />
 
         <div className="modal-body">
           <p>{description}</p>
@@ -54,15 +54,19 @@ export default function ProjectModal({ project, onClose }) {
             ))}
           </ul>
 
-          <h4>Key features</h4>
-          <ul className="feature-list feature-list-lg">
-            {features.map((f) => (
-              <li key={f}>
-                <Check size={16} aria-hidden="true" />
-                {f}
-              </li>
-            ))}
-          </ul>
+          {features.length > 0 && (
+            <>
+              <h4>Key features</h4>
+              <ul className="feature-list feature-list-lg">
+                {features.map((f) => (
+                  <li key={f}>
+                    <Check size={16} aria-hidden="true" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <div className="modal-foot">
             <ul className="tech-list" aria-label="Categories">

@@ -87,6 +87,7 @@ function Cover({ project, still = false, frame = 0, onSlide }) {
               className={`cover-slide${still || i === active ? ' is-on' : ''}${!still && i === previous && i !== active ? ' is-leaving' : ''}${!still && i % 2 ? ' is-alt' : ''}`}
               src={shot.src}
               alt=""
+              style={shot.position ? { objectPosition: shot.position } : undefined}
               onError={() => {
                 brokenShots.add(shot.src)
                 setFailures((n) => n + 1)
@@ -138,14 +139,16 @@ function TextPage({ project, onOpen, titleId }) {
         ))}
       </ul>
 
-      <ul className="feature-list" aria-label="Key features">
-        {features.slice(0, 4).map((f) => (
-          <li key={f}>
-            <Check size={15} aria-hidden="true" />
-            {f}
-          </li>
-        ))}
-      </ul>
+      {features.length > 0 && (
+        <ul className="feature-list" aria-label="Key features">
+          {features.slice(0, 4).map((f) => (
+            <li key={f}>
+              <Check size={15} aria-hidden="true" />
+              {f}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="project-actions">
         <button type="button" className="btn btn-primary btn-sm" onClick={() => onOpen?.(project.id)}>
