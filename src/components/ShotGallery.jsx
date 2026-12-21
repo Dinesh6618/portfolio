@@ -55,7 +55,7 @@ export default function ShotGallery({ shots, name, noun = 'screenshot', index: c
   )
 
   return (
-    <div className="gallery" data-reel={rolling || undefined} role="group" aria-roledescription="carousel" aria-label={`${name} ${noun}s`} onKeyDown={onKeyDown}>
+    <div className="gallery" data-noun={noun} data-reel={rolling || undefined} role="group" aria-roledescription="carousel" aria-label={`${name} ${noun}s`} onKeyDown={onKeyDown}>
       <div className="gallery-frame">
         {rolling && (
           // the line fills downwards with the scroll (--p comes from the parent); one dot per picture

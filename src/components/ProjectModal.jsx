@@ -45,14 +45,18 @@ export default function ProjectModal({ project, onClose }) {
         <div className="modal-body">
           <p>{description}</p>
 
-          <h4>Technologies</h4>
-          <ul className="tech-list">
-            {tech.map((t) => (
-              <li key={t} className="tech-badge">
-                {t}
-              </li>
-            ))}
-          </ul>
+          {tech.length > 0 && (
+            <>
+              <h4>Technologies</h4>
+              <ul className="tech-list">
+                {tech.map((t) => (
+                  <li key={t} className="tech-badge">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           {features.length > 0 && (
             <>

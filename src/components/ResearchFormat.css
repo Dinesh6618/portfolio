@@ -487,3 +487,9 @@
     max-height: calc(100svh - var(--nav-h) - 84px);
   }
 }
+
+/* The paper card is several screens tall, so the usual tilt-in would push its top far down the page and leave a
+   blank screen until it is scrolled to. It only slides up instead. */
+@media (prefers-reduced-motion: no-preference) {
+  .paper.reveal:not(.is-visible) { transform: translateY(24px); }
+}
