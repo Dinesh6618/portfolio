@@ -147,14 +147,14 @@
   modal.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(current - 1); if (e.key === 'ArrowRight') show(current + 1); });
 
   let landed = 0, ping = () => {}; // ping is filled in by the sound section
-  const plain = () => reduced || !G || narrow() || innerHeight < 560;
+  const plain = () => reduced || !G || innerHeight < (narrow() ? 500 : 560);
     function layout() {
     section.classList.toggle('plain', plain());
     if (plain()) return cards.forEach((el) => el.removeAttribute('style'));
     const W = document.documentElement.clientWidth, H = innerHeight, gap = 16;
-    const top = 250, avail = H - top - 28;
-    const n = cards.length, cols = n > 6 ? 4 : 3, rows = Math.ceil(n / cols);
-    const cw = Math.min((Math.min(W * 0.9, 1200) - (cols - 1) * gap) / cols, ((avail - (rows - 1) * gap) / rows) * (16 / 9));
+    const phone = narrow(), top = phone ? 200 : 250, avail = H - top - (phone ? 70 : 28);
+    const n = cards.length, cols = phone ? 2 : n > 6 ? 4 : 3, rows = Math.ceil(n / cols);
+    const cw = Math.min((Math.min(W * (phone ? 0.94 : 0.9), 1200) - (cols - 1) * gap) / cols, ((avail - (rows - 1) * gap) / rows) * (16 / 9));
     const ch = (cw * 9) / 16;
     const turn = (progress / 0.7) * Math.PI * 2.2; // how far the ring has rotated
     cards.forEach((el, i) => {
@@ -174,7 +174,7 @@
       const gy = top + ch / 2 + Math.floor(i / cols) * (ch + gap) - H / 2;
       z -= 1100 * waiting; y += H * 0.16 * waiting; // step back, out of the way of the grid
       x += (gx - x) * s; y += (gy - y) * s; z *= 1 - s; ry *= 1 - s;
-      const w = cw + (Math.min(W * 0.23, 420) - cw) * (1 - s);
+      const w = cw + ((phone ? W * 0.42 : Math.min(W * 0.23, 420)) - cw) * (1 - s);
       const op = Math.max(Math.min(born * 2.2, 1) * (0.55 + 0.45 * near) * (1 - 0.6 * waiting), s);
       el.style.width = w + 'px';
       el.style.opacity = op;
@@ -317,9 +317,10 @@
     $('#p-next').disabled = i === R.photos.length - 1;
   }
   // wide screens hold the gallery still and let scrolling move from photo to photo
-  const held = () => !reduced && !narrow() && innerHeight >= 640;
-  const confTop = () => conf.getBoundingClientRect().top + scrollY - 90;
-  const confSpan = () => conf.offsetHeight - $('.conf-stage').offsetHeight;
+  const held = () => !reduced && innerHeight >= (narrow() ? 540 : 640);
+  const above = () => (narrow() ? $('.conf-text').offsetHeight + 24 : 0); // phones show the text first
+  const confTop = () => conf.getBoundingClientRect().top + scrollY + above() - (narrow() ? 76 : 90);
+  const confSpan = () => conf.offsetHeight - above() - $(narrow() ? '.conf-stage>div:first-child' : '.conf-stage').offsetHeight;
   function goPhoto(i) {
     if (!held()) return photo(i);
     const k = clamp(i, 0, R.photos.length - 1);
@@ -342,8 +343,8 @@
   let moment = -1;
   $('#m-stack').innerHTML = moments.map((m, i) => `<figure><img src="${esc(m.src)}" alt="${esc(m.alt)}" style="object-position:${esc(m.position)}"><figcaption><b>Fig. ${pad(i + 1)}</b> ${esc(m.caption)}</figcaption></figure>`).join('');
   const figures = $$('#m-stack figure');
-  // wide screens pin the block and let scrolling turn the photos
-  const pinned = () => !reduced && !narrow() && innerHeight >= 640;
+  // pin the block and let scrolling turn the photos, on phones as well
+  const pinned = () => !reduced && innerHeight >= (narrow() ? 540 : 640);
   function showMoment(i) {
     i = clamp(i, 0, moments.length - 1);
     if (i === moment) return;
@@ -649,6 +650,14 @@
       mouse.px = e.clientX; mouse.py = e.clientY;
     }
   });
+  const touch = (e) => {
+    const t = e.touches[0];
+    if (reduced || Math.hypot(t.clientX - mouse.px, t.clientY - mouse.py) <= 6) return;
+    if (e.type === 'touchmove') { strike(t.clientX, t.clientY); ping('zap'); }
+    mouse.px = t.clientX; mouse.py = t.clientY;
+  };
+  addEventListener('touchstart', touch, { passive: true });
+  addEventListener('touchmove', touch, { passive: true });
   addEventListener('click', (e) => {
     if (reduced || e.target.closest('a,button,input,textarea,label,canvas,dialog,.glass')) return;
     const r = document.createElement('div');
@@ -689,6 +698,7 @@
     const from ={ y: 46, opacity: 0, filter: 'blur(12px)', duration: 0.9, clearProps: 'transform,opacity,filter' };
     $$('.reveal').forEach((el) => G.from(el, { ...from, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
     $$('.stagger').forEach((el) => G.from(el.children, { ...from, stagger: 0.08, ease: 'back.out(1.3)', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+    if (narrow()) $$('.win-strip').forEach((el) => G.from(el, { x: innerWidth, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
     ScrollTrigger.create({ trigger: '#home', start: 'top top', end: 'bottom top', onUpdate: (s) => (explode = s.progress) });
     ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => { progress = s.progress; layout(); } });
     $$('#stats b[data-to]').forEach((el) => {
@@ -748,7 +758,7 @@
   /* sticky strands */
   // bring the mouse near the black button: it leans over and glossy threads stretch out to the cursor
   const ink = $('.btn.ink');
-  if (ink && !reduced && matchMedia('(pointer: fine)').matches) {
+  if (ink && !reduced) {
     const web = Object.assign(document.createElement('canvas'), { id: 'web' });
     web.setAttribute('aria-hidden', 'true');
     document.body.append(web);
@@ -759,6 +769,10 @@
     const REACH = 150;
     let mx = -999, my = -999, pull = 0, lx = 0, ly = 0, tx = 0, ty = 0, vx = 0, vy = 0, drawn = false;
     addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; });
+    const finger = (e) => { mx = e.touches[0].clientX; my = e.touches[0].clientY; };
+    addEventListener('touchstart', finger, { passive: true });
+    addEventListener('touchmove', finger, { passive: true });
+    addEventListener('touchend', () => { mx = my = -999; });
     (function weave(now) {
       requestAnimationFrame(weave);
       const r = ink.getBoundingClientRect();
@@ -865,6 +879,8 @@
     label(); level();
   }
   addEventListener('pointerdown', unlock);
+  addEventListener('pointerup', unlock);
+  addEventListener('touchend', unlock);
   addEventListener('keydown', unlock);
   addEventListener('scroll', () => {
     const step = scrollY - fireY;

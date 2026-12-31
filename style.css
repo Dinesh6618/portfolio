@@ -384,3 +384,25 @@ footer nav{display:flex;flex-wrap:wrap;gap:18px}
 @keyframes tear{0%{transform:translateX(-5px)}30%{transform:translate(6px,4%)}55%{opacity:0}70%{opacity:.6;transform:translate(-4px,-6%)}90%,100%{opacity:0}}
 body.glitch-in .hero-copy h1{animation:name-fault .6s steps(1)}
 @keyframes name-fault{0%{text-shadow:-3px 0 #ff2a3b,3px 0 rgba(255,255,255,.35)}30%{text-shadow:none}55%{text-shadow:3px 0 #ff2a3b;transform:translateX(2px)}75%{text-shadow:none;transform:none}}
+/* phones: the pinned Moments block has to fit one screen; the photo takes what the text leaves */
+@media (max-width:800px){
+  #moments.pin .m-stage{height:100vh;height:100svh;min-height:0;justify-content:flex-start;padding:78px 0 62px}
+  #moments.pin h4{margin-bottom:8px}
+  #moments.pin .m-grid{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+  #moments.pin .m-grid>div:first-child{flex:1;min-height:170px;display:flex;flex-direction:column}
+  #moments.pin #m-stack{flex:1;min-height:0;height:auto;width:100%;padding:22px 0 0 26px}
+  #moments.pin .m-nav{margin-top:8px}
+  #moments.pin .m-hint{display:none}
+  #moments.pin #m-name{font-size:21px;margin:6px 0}
+  #moments.pin #m-desc{font-size:12.5px;line-height:1.45}
+}
+/* phones: keep the scroll effects, sized for a narrow screen */
+@media (max-width:800px){
+  .stage{height:100vh;height:100svh}
+  .card span{padding:20px 8px 6px;font-size:13px}
+  .card i{font-size:10px}
+  #conf.pin .conf-stage{display:flex;flex-direction:column;align-items:stretch;gap:24px;position:static;height:100%}
+  #conf.pin .conf-text{order:-1}
+  #conf.pin .conf-stage>div:first-child{position:sticky;top:76px}
+  #conf.pin .conf-frame{height:min(56vh,420px);height:min(56svh,420px)}
+}
