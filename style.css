@@ -545,3 +545,6 @@ main #paper::before,main #paper::after{content:none}
 /* research photos: no side line; the photos change as you scroll */
 .conf-line{display:none}
 
+
+/* phones: no arrows or counter over the photo rows; scrolling changes the photo */
+@media (max-width:800px){ #moments.pin .m-nav{display:none} }

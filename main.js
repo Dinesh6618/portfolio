@@ -930,7 +930,8 @@
   const playing = () => !muted && audio && audio.state === 'running';
   const label = () => { speaker.textContent = playing() ? '\u{1F50A} Sound on' : '\u{1F507} Play sound'; speaker.setAttribute('aria-pressed', !!playing()); };
   label();
-  if (!reduced) document.body.append(speaker);
+  const SOUND = false; // set to true to bring back the music, the effects and their button
+  if (SOUND && !reduced) document.body.append(speaker);
 
   function airLoop() {
     const rate = audio.sampleRate, n = rate * 4, fade = rate / 2, raw = new Float32Array(n + fade);
@@ -971,7 +972,7 @@
   // browsers only allow sound after the visitor has clicked or pressed a key
   function unlock() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (reduced || !Ctx) return;
+    if (!SOUND || reduced || !Ctx) return;
     if (!audio) {
       audio = new Ctx();
       audio.addEventListener('statechange', () => { label(); level(); });
