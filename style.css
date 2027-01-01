@@ -175,7 +175,6 @@ dialog p{color:var(--muted);margin-bottom:18px}
 .conf-line button.done::after{background:var(--r1)}
 .conf-line button[aria-current="true"]::after{inset:3px;background:var(--r3);border-color:var(--r3);box-shadow:0 0 14px 3px var(--r3)}
 .conf-frame{position:relative;flex:1;height:min(62vh,520px);background:#000;border:2px solid rgba(255,42,59,.6);border-radius:14px;overflow:hidden;box-shadow:0 0 34px -10px var(--r3)}
-.conf-frame img{width:100%;height:100%;object-fit:contain}
 .conf-frame button{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,42,59,.6);background:rgba(0,0,0,.65);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .conf-frame button:disabled{opacity:.3;cursor:default}
 #p-prev{left:12px}#p-next{right:12px}
@@ -472,7 +471,77 @@ main .intern ul{color:#e3d3d5}
 
 
 @media (max-width:800px){
-  #moments.pin .wall figure:nth-of-type(n+13){width:92px}
-  #moments.pin .wall figure:nth-of-type(n+13) figcaption{display:none}
-  #moments.pin .m-nav{left:50%;translate:-50% 0}
+  #moments.pin .wall figure{width:98px}
+  #moments.pin .wall figcaption{display:none}
+  #moments.pin .wall figure img{filter:brightness(.85)}
+  #moments.pin .m-nav{left:50%;translate:-50% 0;padding:4px 10px;border-radius:99px;background:rgba(8,3,5,.82);white-space:nowrap}
 }
+
+/* phones: resume and CV in the top bar */
+.navdocs{display:none}
+@media (max-width:800px){
+  .navdocs{display:flex;gap:6px;margin-left:auto;margin-right:6px}
+  #nav .navdocs .btn{min-height:32px;padding:0 11px;font-size:12px;border:1px solid rgba(255,80,95,.65);background:rgba(216,30,47,.16);color:#fff}
+  #nav,#nav.small{padding-left:14px}
+}
+@media (max-width:350px){
+  .navdocs{gap:4px;margin-right:4px}
+  #nav .navdocs .btn{padding:0 8px;font-size:11px}
+  #nav,#nav.small{padding-left:10px}
+  #nav .logo{font-size:13px}
+  #nav > .btn{padding:0 10px;font-size:11.5px}
+}
+
+/* research: the held gallery fills the screen, so no blank strip is left under it */
+@media (min-width:801px){
+  #conf.pin .conf-frame{height:calc(100vh - 184px);height:calc(100svh - 184px)}
+}
+@media (max-width:800px){
+  #conf.pin .conf-frame{height:min(calc(100vh - 150px),130vw);height:min(calc(100svh - 150px),130vw)}
+}
+#conf.pin{margin-bottom:0}
+#conf.pin + .p-grid{margin-top:0}
+
+
+/* phones: the outline alone was too faint to read, so the giant name gets a soft fill and a brighter edge */
+@media (max-width:800px){
+  #giant{width:calc(100% - 20px);filter:drop-shadow(0 0 8px rgba(255,42,59,.55))}
+  #giant text{fill:rgba(255,42,59,.28);stroke:#ff4a58;stroke-width:1.5px}
+}
+
+/* research photos: a pile of framed prints, like the hackathon photos */
+.conf-frame{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;container-type:size}
+.conf-frame figure{position:absolute;left:50%;top:0;translate:-50% 0;height:100%;width:min(100%,calc((100cqh - 70px) * var(--ar,.75) + 24px));display:flex;flex-direction:column;padding:12px;background:#121014;border:1px solid rgba(255,255,255,.14);border-radius:6px;box-shadow:0 26px 50px -20px #000,0 14px 44px -28px var(--r3);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.conf-frame figure img{flex:1;min-height:0;width:100%;object-fit:contain}
+.conf-frame figcaption{padding:10px 2px 0;font-size:11px;line-height:1.5;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.conf-frame figcaption b{color:var(--r3);margin-right:8px}
+.conf-frame button{z-index:2}
+.conf-cap{text-align:center;margin-top:16px;letter-spacing:.14em}
+#p-cap{display:none}
+
+/* research: no box behind the paper, it sits straight on the page */
+main #paper,main #paper:hover{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:none;padding-left:0;padding-right:0}
+main #paper::before,main #paper::after{content:none}
+
+/* research photos: no arrow buttons; scrolling (or the dots) changes the photo */
+#p-prev,#p-next{display:none}
+
+/* experience: cinematic entrance; the lines inside follow one by one, then a light sweeps across */
+#interns .ev .intern{transform-origin:50% 100%;overflow:hidden;transition:translate .35s,border-color .35s,transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s}
+#interns .intern .between>div>*,#interns .intern .chip,#interns .intern li{opacity:0;translate:-36px 0;transition:opacity .6s,translate .7s cubic-bezier(.2,.8,.2,1)}
+#interns .intern.played .between>div>*,#interns .intern.played .chip,#interns .intern.played li{opacity:1;translate:0}
+#interns .intern.played .between>div>p{transition-delay:.15s}
+#interns .intern.played .chip{transition-delay:.25s}
+#interns .intern.played li{transition-delay:.35s}
+#interns .intern.played li+li{transition-delay:.55s}
+#interns .intern.played li+li+li{transition-delay:.75s}
+#interns .intern::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,150,160,.22),transparent);opacity:0}
+#interns .intern.played::after{animation:sweep 1.3s .2s ease-out}
+@keyframes sweep{0%{left:-40%;opacity:1}100%{left:120%;opacity:1}}
+@media (prefers-reduced-motion:reduce) and (pointer:fine) and (min-width:801px){
+  #interns .intern .between>div>*,#interns .intern .chip,#interns .intern li{opacity:1;translate:0}
+}
+
+/* research photos: no side line; the photos change as you scroll */
+.conf-line{display:none}
+

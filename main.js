@@ -35,7 +35,15 @@
   };
   const short = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const card = (ic, label, value, href, extra = '') => `<div class="c-card lift"><i>${icon[ic] || icon.mail}</i><div><small>${esc(label)}</small>${href ? `<a href="${esc(href)}"${/^http/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${esc(value)}</a>` : `<span>${esc(value)}</span>`}</div>${extra}</div>`;
-  $('#cards').innerHTML = card('mail', 'Email', C.email, `mailto:${C.email}`, '<button type="button" id="copy-mail">Copy</button>')
+  // phones open their mail app; computers often have none set up, so they get Gmail in a new tab
+  const onPhone = matchMedia('(pointer: coarse)').matches;
+  const mailUrl = (subject = '', body = '') => {
+    const q = (pairs) => pairs.filter(([, v]) => v).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+    if (!onPhone) return 'https://mail.google.com/mail/?view=cm&fs=1&' + q([['to', C.email], ['su', subject], ['body', body]]);
+    const rest = q([['subject', subject], ['body', body]]);
+    return 'mailto:' + C.email + (rest && '?' + rest);
+  };
+  $('#cards').innerHTML = card('mail', 'Email', C.email, mailUrl(), '<button type="button" id="copy-mail">Copy</button>')
     + card('phone', 'Phone', C.phone, `tel:${C.phone.replace(/\s/g, '')}`, `<a class="side" href="https://wa.me/${esc(C.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>`)
     + card('pin', 'Location', C.location)
     + C.socials.map((s) => card(s.label, s.label, short(s.url), s.url)).join('');
@@ -44,7 +52,7 @@
     try { await navigator.clipboard.writeText(C.email); b.textContent = 'Copied'; } catch { b.textContent = 'Press Ctrl+C'; getSelection().selectAllChildren(b.parentElement.querySelector('a')); }
     setTimeout(() => (b.textContent = 'Copy'), 1800);
   };
-  $('#f-icons').innerHTML = [{ label: 'Email', url: `mailto:${C.email}` }, ...C.socials].map((s) => `<a href="${esc(s.url)}" aria-label="${esc(s.label)}"${/^http/.test(s.url) ? ' target="_blank" rel="noopener"' : ''}>${icon[s.label] || icon.mail}</a>`).join('');
+  $('#f-icons').innerHTML = [{ label: 'Email', url: mailUrl() }, ...C.socials].map((s) => `<a href="${esc(s.url)}" aria-label="${esc(s.label)}"${/^http/.test(s.url) ? ' target="_blank" rel="noopener"' : ''}>${icon[s.label] || icon.mail}</a>`).join('');
   $('[data-logo-plain]').textContent = C.name;
   $('.copy').textContent = `© ${new Date().getFullYear()} ${C.name}. All rights reserved.`;
   const tickClock = () => ($('#clock').textContent = `${C.location.split(',')[0]} · ${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false })} IST`);
@@ -59,8 +67,10 @@
     e.preventDefault();
     const f = e.target, d = new FormData(f), status = $('#status');
     if (!C.formEndpoint) {
-      location.href = `mailto:${C.email}?subject=${encodeURIComponent(d.get('subject') || 'Enquiry from ' + d.get('name'))}&body=${encodeURIComponent(d.get('message') + '\n\n' + d.get('email'))}`;
-      status.textContent = 'Opening your email app with the message filled in.';
+      const url = mailUrl(d.get('subject') || 'Enquiry from ' + d.get('name'), d.get('message') + '\n\n' + d.get('email'));
+      if (onPhone) location.href = url;
+      else window.open(url, '_blank', 'noopener');
+      status.textContent = (onPhone ? 'Opening your email app' : 'Opening Gmail') + ' with the message filled in.';
       return;
     }
     status.textContent = 'Sending…';
@@ -211,6 +221,13 @@
       el.style.setProperty('--fill', f);
       el.classList.toggle('lit', reduced || mark > r.top + 34);
       el.classList.toggle('now', f > 0 && f < 1);
+      if (reduced) return;
+      // cinematic entrance: each card swings up out of the dark, into focus, one after another
+      const card = el.lastElementChild, near = clamp((innerHeight * 0.82 - r.top) / (innerHeight * 0.3)), away = (1 - near) ** 2;
+      card.style.transform = away ? `perspective(1000px) translateY(${away * 110}px) rotateX(${away * 38}deg) scale(${1 - away * 0.18})` : '';
+      card.style.opacity = near < 1 ? near : '';
+      card.style.filter = away ? `blur(${away * 12}px)` : '';
+      card.classList.toggle('played', near > 0.55);
     });
   }
   addEventListener('scroll', fillLine, { passive: true });
@@ -294,7 +311,7 @@
           <div class="conf-row">
             <div class="conf-line">${R.photos.map((s, i) => `<button type="button" aria-label="Photo ${i + 1}: ${esc(s.caption)}"></button>`).join('')}</div>
             <div class="conf-frame">
-              <img id="p-img" alt="">
+              ${R.photos.map((s, i) => `<figure><img src="${esc(s.src)}" alt="${esc(s.caption)}"><figcaption><b>Fig. ${String(i + 1).padStart(2, '0')}</b> ${esc(s.caption)}</figcaption></figure>`).join('')}
               <button type="button" id="p-prev" aria-label="Previous photo">&#8249;</button>
               <button type="button" id="p-next" aria-label="Next photo">&#8250;</button>
             </div>
@@ -312,12 +329,22 @@
   `;
   const marks = $$('.conf-line button'), conf = $('#conf');
   let shown = -1;
+  const cards5 = $$('.conf-frame figure');
+  cards5.forEach((f) => { // each frame takes the shape of its photo
+    const img = f.querySelector('img'), shape = () => f.style.setProperty('--ar', img.naturalWidth / img.naturalHeight);
+    if (img.complete && img.naturalWidth) shape(); else img.addEventListener('load', shape, { once: true });
+  });
   function photo(i) {
     i = clamp(i, 0, R.photos.length - 1);
     if (i === shown) return;
     shown = i;
     const s = R.photos[i];
-    Object.assign($('#p-img'), { src: s.src, alt: s.caption });
+    // cards pile up; each one flies in from the left or the right in turn
+    cards5.forEach((f, k) => {
+      const side = k % 2 ? 1 : -1, depth = i - k;
+      f.style.transform = depth < 0 ? `translateX(${side * 90}%) rotate(${side * 14}deg)` : `translateY(${-Math.min(depth, 3) * 5}px) rotate(${depth ? side * 3.5 : side * 1}deg)`;
+      f.style.opacity = depth < 0 || depth > 3 ? 0 : 1;
+    });
     $('#p-cap').textContent = s.caption;
     $('#p-count').textContent = `${i + 1} / ${R.photos.length}`;
     marks.forEach((b, k) => { b.setAttribute('aria-current', k === i); b.classList.toggle('done', k < i); });
@@ -339,12 +366,45 @@
     if (held()) photo(Math.floor(clamp((scrollY - confTop()) / confSpan(), 0, 0.999) * R.photos.length));
   }
   marks.forEach((b, i) => (b.onclick = () => goPhoto(i)));
+  // on very short screens scrolling does not move the photos, so a tap does
+  $('.conf-frame').addEventListener('click', () => { if (!held()) photo((shown + 1) % R.photos.length); });
   $('#p-prev').onclick = () => goPhoto(shown - 1);
   $('#p-next').onclick = () => goPhoto(shown + 1);
   addEventListener('scroll', onConf, { passive: true });
   addEventListener('resize', onConf);
   photo(0);
   onConf();
+
+  // the paper comes forward from the back as it scrolls into view
+  const paperParts = $$('#paper .p-top, #paper .p-status, #paper .p-ref, #paper .p-title, #paper .p-authors, #paper .p-grid>div, #paper .p-figure');
+  function comeForward() {
+    if (reduced) return;
+    const sheet = $('#paper'), top = sheet.getBoundingClientRect().top;
+    paperParts.forEach((el) => {
+      // layout position, so the movement itself does not change the reading
+      let y = 0;
+      for (let n = el; n && n !== sheet; n = n.offsetParent === sheet.offsetParent ? null : n.offsetParent) y = n.offsetParent === sheet.offsetParent ? n.offsetTop - sheet.offsetTop : y + n.offsetTop;
+      const near = clamp((innerHeight * 0.98 - (top + y)) / (innerHeight * 0.4));
+      el.style.transform = near < 1 ? `perspective(900px) translateZ(${(near - 1) * 700}px)` : '';
+      el.style.opacity = near < 1 ? near : '';
+    });
+  }
+  // the project description and its tags come in from the right
+  function fromRight() {
+    if (reduced) return;
+    const top = $('#conf').getBoundingClientRect().top;
+    $$('.conf-text>*').forEach((el, i) => {
+      const near = clamp((innerHeight * (0.9 - i * 0.14) - top) / (innerHeight * 0.45));
+      el.style.transform = near < 1 ? `translateX(${(1 - near) * 70}vw)` : '';
+      el.style.opacity = near < 1 ? near : '';
+    });
+  }
+  addEventListener('scroll', fromRight, { passive: true });
+  addEventListener('resize', fromRight);
+  fromRight();
+  addEventListener('scroll', comeForward, { passive: true });
+  addEventListener('resize', comeForward);
+  comeForward();
 
   /* ---------- about: moments ---------- */
   const moments = C.about.moments, block = $('#moments'), pad = (v) => String(v).padStart(2, '0');
@@ -397,17 +457,34 @@
     + '<p class="side l">Build<br>Present<br>Compete</p><p class="side r">Scroll<br>Explore<br>Moments</p>';
   $('.m-stage').prepend(wall);
   const screens = [...wall.querySelectorAll('figure')];
+  // phones: two rows of screens that never stop moving, and hurry along with the scroll
+  function belt(el, i, W, H) {
+    const row = i % 2, step = 106, total = step * Math.ceil(seats.length / 2);
+    const travel = (performance.now() * 0.03 + scrollY * 0.4) * (row ? 1 : -1);
+    const x = ((((Math.floor(i / 2) * step + row * 53 + travel) % total) + total) % total) - total / 2;
+    const near = Math.min(1, Math.abs(x) / (W / 2));
+    const y = (row ? H * 0.595 : 94 + H * 0.31 + 36) - H / 2;
+    el.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,${near * 40 - 60}px) rotateY(${(-x / W) * 50}deg)`;
+  }
+  let running = false;
+  function run() {
+    if (!running) return;
+    if (narrow() && pinned() && !document.hidden) turnWall();
+    requestAnimationFrame(run);
+  }
+  new IntersectionObserver(([e]) => {
+    const was = running;
+    running = e.isIntersecting;
+    if (running && !was) run();
+  }).observe(block);
   function turnWall() {
     const W = document.documentElement.clientWidth, H = innerHeight;
     const drift = (clamp((scrollY - blockTop()) / span()) - 0.5) * 26;
     screens.forEach((el, i) => {
-      // a phone has no room beside the middle photo, so the last two sit under it, one each side of the arrows
-      if (i >= 12 && narrow()) {
-        el.style.transform = `translate(-50%,-50%) translate3d(${(i % 2 ? 1 : -1) * (W / 2 - 58)}px,${94 + H * 0.31 + 34 - H / 2}px,0)`;
-        return;
-      }
-      const [angle, y, size] = seats[i], a = ((angle + drift) * Math.PI) / 180;
-      el.style.transform = `translate(-50%,-50%) translate3d(${Math.sin(a) * W * 0.47}px,${y * H}px,${(1 - Math.cos(a)) * 420 - 220}px) rotateY(${-(angle + drift) * 0.8}deg) scale(${size})`;
+      if (narrow()) return belt(el, i, W, H);
+      const [angle, y, size] = seats[i];
+      const turn = angle + drift * (y < -0.1 || y > 0.2 ? 1 : -1), a = (turn * Math.PI) / 180; // the rows travel opposite ways
+      el.style.transform = `translate(-50%,-50%) translate3d(${Math.sin(a) * W * 0.47}px,${y * H}px,${(1 - Math.cos(a)) * 420 - 220}px) rotateY(${-turn * 0.8}deg) scale(${size})`;
     });
   }
   function onMoments() {
