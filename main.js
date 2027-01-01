@@ -2,7 +2,8 @@
   const C = window.CONFIG;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // phones often switch "reduce motion" on by themselves (battery saver), so only computers follow it
+  const reduced = matchMedia('(prefers-reduced-motion: reduce) and (pointer: fine) and (min-width: 801px)').matches;
   const narrow = () => innerWidth <= 800;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (t) => t * t * (3 - 2 * t);
@@ -20,7 +21,7 @@
   $$('[data-logo]').forEach((el) => (el.textContent = C.name));
   $('#stats').innerHTML = C.stats.map((s) => `<div><b data-to="${s.value}">${reduced || !G ? s.value : 0}</b><b>${s.suffix || ''}</b><i></i><span>${esc(s.label)}</span></div>`).join('');
   const [lead, ...rest] = C.about.bio.join(' ').split(/(?<=\.)\s+/);
-  $('#bio').innerHTML = `<p class="lead-p">${esc(lead)}</p><p>${esc(rest.join(' '))}</p>`;
+  $('#bio').innerHTML = `<p class="lead-p">${esc(lead)}</p><p>${esc(rest.join(' '))}</p><h4>Technologies</h4><div class="row">${chips(['React', 'Python', 'FastAPI', 'PostgreSQL', 'Supabase', 'Django'])}</div>`;
   $('#about-title').innerHTML = esc(C.about.heading).replace(new RegExp(`\\b${C.about.highlight}\\b`), '<em>$&</em>');
   $('#focus').innerHTML = C.about.cards.map((c) => `<article class="glass lift mini"><h4>${esc(c.title)}</h4><p>${esc(c.text)}</p></article>`).join('');
   $('#edu').innerHTML = '<h4>Education</h4>' + C.about.education.map((e) => `<div class="ev"><article class="glass lift mini"><div class="row between"><span>${esc(e.years)}</span><span class="chip red">${esc(e.status)}</span></div><h5>${esc(e.school)}</h5><p>${esc(e.program)}</p></article></div>`).join('');
@@ -150,21 +151,25 @@
   const plain = () => reduced || !G || innerHeight < (narrow() ? 500 : 560);
     function layout() {
     section.classList.toggle('plain', plain());
-    if (plain()) return cards.forEach((el) => el.removeAttribute('style'));
+    const next = $('#research'); // pulled up under the last row of cards, so no empty screen follows
+    if (plain()) { next.style.marginTop = next.style.paddingTop = ''; return cards.forEach((el) => el.removeAttribute('style')); }
     const W = document.documentElement.clientWidth, H = innerHeight, gap = 16;
     const phone = narrow(), top = phone ? 200 : 250, avail = H - top - (phone ? 70 : 28);
     const n = cards.length, cols = phone ? 2 : n > 6 ? 4 : 3, rows = Math.ceil(n / cols);
     const cw = Math.min((Math.min(W * (phone ? 0.94 : 0.9), 1200) - (cols - 1) * gap) / cols, ((avail - (rows - 1) * gap) / rows) * (16 / 9));
     const ch = (cw * 9) / 16;
-    const turn = (progress / 0.7) * Math.PI * 2.2; // how far the ring has rotated
+    const spare = Math.max(0, H - (top + rows * ch + (rows - 1) * gap) - 24);
+    next.style.marginTop = -spare + 'px'; next.style.paddingTop = '36px';
+    const p = clamp(progress / 0.9); // every card has landed before Research comes into view
+    const turn = (p / 0.7) * Math.PI * 2.2; // how far the ring has rotated
     cards.forEach((el, i) => {
       // every card has a seat on a flat ring: angle 0 is the front, 180 degrees the back
       const a = turn - (i / n) * Math.PI * 2 - 0.2;
       const sin = Math.sin(a), cos = Math.cos(a), near = (cos + 1) / 2;
       // after the circle, the cards take their places strictly one after another: 01, 02, 03 ...
-      const s = ease(clamp((progress - 0.66 - (i / Math.max(n - 1, 1)) * 0.24) / 0.09));
-      const waiting = clamp((progress - 0.63) / 0.06) * (1 - s); // still in the circle while others land
-      const born = ease(clamp((progress + 0.015 - i * 0.02) / 0.17)); // one after another, each flies in from far behind
+      const s = ease(clamp((p - 0.66 - (i / Math.max(n - 1, 1)) * 0.24) / 0.09));
+      const waiting = clamp((p - 0.63) / 0.06) * (1 - s); // still in the circle while others land
+      const born = ease(clamp((p + 0.015 - i * 0.02) / 0.17)); // one after another, each flies in from far behind
       let x = sin * W * 0.62 * born - W * 1.1 * (1 - born); // out of the back, from the left
       let y = H * (-0.42 + 0.56 * near) * born + H * 0.06 * (1 - born);
       let z = (-1150 + 1400 * cos) * born - 5200 * (1 - born);
@@ -183,7 +188,7 @@
       el.style.zIndex = s > 0.5 ? 2 : 1;
       el.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,${z}px) rotateY(${ry}deg)`;
     });
-    const down = cards.filter((_, i) => progress >= 0.75 + (i / Math.max(n - 1, 1)) * 0.24).length;
+    const down = cards.filter((_, i) => p >= 0.75 + (i / Math.max(n - 1, 1)) * 0.24).length;
     if (down > landed) ping('thud');
     landed = down;
   }
@@ -248,7 +253,10 @@
     const on = stacked();
     $('#wins').classList.toggle('stacked', on);
     entries.forEach((el, i) => (el.style.minHeight = on ? Math.max(1, C.achievements[i].photos.length * 0.5) * innerHeight + 'px' : ''));
-    if (!on) return entries.forEach((el) => el.classList.add('active'));
+    if (!on) return entries.forEach((el) => { el.classList.add('active'); el.firstElementChild.style.translate = ''; });
+    // how far each entry has arrived: 0 below the screen, 1 once it is well in view
+    const arrived = entries.map((el) => ease(clamp((innerHeight * 0.9 - el.getBoundingClientRect().top) / (innerHeight * 0.45))));
+    entries.forEach((el, i) => (el.firstElementChild.style.translate = `${(arrived[i] - 1) * 115}% 0`)); // words from the left
     const line = innerHeight * 0.55;
     let t = 0, active = 0, first = 0;
     entries.forEach((el, i) => {
@@ -259,7 +267,7 @@
     entries.forEach((el, i) => el.classList.toggle('active', i === active));
     const top = clamp(Math.floor(t + 0.5), 0, shots.length - 1);
     shots.forEach((el, k) => {
-      const arrive = k === 0 ? 1 : ease(clamp((t - k + 0.75) / 0.75));
+      const arrive = k === 0 ? arrived[0] : ease(clamp((t - k + 0.75) / 0.75)); // photos from the right
       const under = top - k; // how many photos have landed on top of this one
       const tilt = [-1.5, 3, -4, 2.5][k % 4];
       el.style.transform = `translateX(${(1 - arrive) * 120}%) rotate(${tilt + (1 - arrive) * 10}deg)`;
@@ -374,8 +382,37 @@
     const k = clamp(i, 0, moments.length - 1);
     scrollTo({ top: blockTop() + (span() * (k + 0.5)) / moments.length, behavior: 'smooth' });
   }
+  // the curved wall: every other photo from the site as a screen around the big one
+  const seats = [ // angle (degrees from centre), height (share of the screen from its middle), size
+    [-66, -0.25, 1.15], [66, -0.25, 1.15], [-74, 0.03, 1.1], [74, 0.03, 1.1], [-58, 0.28, 1.1], [58, 0.28, 1.1],
+    [-42, 0.06, 0.9], [42, 0.06, 0.9], [-25, 0.08, 0.8], [25, 0.08, 0.8], [-9, 0.09, 0.72], [9, 0.09, 0.72], [-39, -0.23, 1], [39, -0.23, 1],
+  ];
+  const pool = [...C.research.photos, ...C.achievements.flatMap((a) => a.photos), ...moments];
+  const panels = [...new Map(pool.map((x) => [x.src, x])).values()].slice(0, seats.length);
+  const wall = Object.assign(document.createElement('div'), { className: 'wall' });
+  wall.setAttribute('aria-hidden', 'true');
+  wall.innerHTML = '<div class="floor"><i></i><i></i><i></i></div>'
+    + panels.map((x) => `<figure><img src="${esc(x.src)}" alt="" loading="lazy"><figcaption>${esc(x.caption)}</figcaption></figure>`).join('')
+    + '<img class="walker" src="images/dinesh-back.webp" alt="">'
+    + '<p class="side l">Build<br>Present<br>Compete</p><p class="side r">Scroll<br>Explore<br>Moments</p>';
+  $('.m-stage').prepend(wall);
+  const screens = [...wall.querySelectorAll('figure')];
+  function turnWall() {
+    const W = document.documentElement.clientWidth, H = innerHeight;
+    const drift = (clamp((scrollY - blockTop()) / span()) - 0.5) * 26;
+    screens.forEach((el, i) => {
+      // a phone has no room beside the middle photo, so the last two sit under it, one each side of the arrows
+      if (i >= 12 && narrow()) {
+        el.style.transform = `translate(-50%,-50%) translate3d(${(i % 2 ? 1 : -1) * (W / 2 - 58)}px,${94 + H * 0.31 + 34 - H / 2}px,0)`;
+        return;
+      }
+      const [angle, y, size] = seats[i], a = ((angle + drift) * Math.PI) / 180;
+      el.style.transform = `translate(-50%,-50%) translate3d(${Math.sin(a) * W * 0.47}px,${y * H}px,${(1 - Math.cos(a)) * 420 - 220}px) rotateY(${-(angle + drift) * 0.8}deg) scale(${size})`;
+    });
+  }
   function onMoments() {
     block.classList.toggle('pin', pinned());
+    if (pinned()) turnWall();
     if (pinned()) showMoment(Math.floor(clamp((scrollY - blockTop()) / span(), 0, 0.999) * moments.length));
   }
   $('#m-prev').onclick = () => goMoment(moment - 1);
@@ -698,6 +735,7 @@
     const from ={ y: 46, opacity: 0, filter: 'blur(12px)', duration: 0.9, clearProps: 'transform,opacity,filter' };
     $$('.reveal').forEach((el) => G.from(el, { ...from, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
     $$('.stagger').forEach((el) => G.from(el.children, { ...from, stagger: 0.08, ease: 'back.out(1.3)', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+    if (narrow()) $$('.win-text').forEach((el) => G.from(el, { x: -innerWidth, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
     if (narrow()) $$('.win-strip').forEach((el) => G.from(el, { x: innerWidth, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
     ScrollTrigger.create({ trigger: '#home', start: 'top top', end: 'bottom top', onUpdate: (s) => (explode = s.progress) });
     ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (s) => { progress = s.progress; layout(); } });
